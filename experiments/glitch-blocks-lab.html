@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17152b">
+  <title>Glitch Blocks Lab</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #17152b; color: #f7f4ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding: 24px 14px 40px; background: radial-gradient(circle at 50% 0, #343064, #17152b 55%); }
+    main { width: min(760px, 100%); margin: auto; }
+    h1 { margin: 0; font-size: clamp(2rem, 8vw, 3.4rem); letter-spacing: -.06em; }
+    .sub { color: #bbb5dc; margin: 4px 0 22px; }
+    .panel { background: #211f3b; border: 1px solid #49436f; border-radius: 18px; padding: 16px; margin: 14px 0; box-shadow: 0 12px 35px #08071366; }
+    .tag { display: inline-block; padding: 5px 9px; border-radius: 999px; background: #3c365e; color: #d8d0ff; font-size: .75rem; font-weight: 700; letter-spacing: .08em; }
+    .stack { display: grid; gap: 7px; margin-top: 14px; }
+    .block { width: fit-content; max-width: 100%; padding: 11px 15px; border-radius: 9px; color: white; font-weight: 750; box-shadow: inset 0 -4px #0002; }
+    .hat { background: #e6a52e; border-radius: 18px 18px 8px 8px; }
+    .motion { background: #4388db; margin-left: 18px; }
+    .control { background: #e5a33c; margin-left: 18px; }
+    .looks { background: #8958c9; margin-left: 36px; }
+    .event { background: #c94f9a; margin-left: 18px; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+    button { border: 0; border-radius: 12px; padding: 12px 16px; color: white; background: #6555c9; font: inherit; font-weight: 750; cursor: pointer; }
+    button.secondary { background: #3b3858; }
+    button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    button:active { transform: translateY(1px); }
+    .meter { height: 13px; background: #111020; border-radius: 99px; overflow: hidden; margin: 10px 0 4px; }
+    .fill { height: 100%; width: 8%; background: linear-gradient(90deg, #55df9a, #f5c04c, #ff557e); transition: width .25s; }
+    #log { min-height: 92px; white-space: pre-wrap; color: #d4cff0; font: .92rem/1.6 ui-monospace, monospace; }
+    .glitch { animation: shake .16s steps(2) 5; filter: hue-rotate(95deg); }
+    @keyframes shake { 0% { transform: translate(0); } 25% { transform: translate(3px,-2px); } 50% { transform: translate(-3px,2px); } 75% { transform: translate(2px,2px); } }
+    footer { color: #9690b7; font-size: .8rem; text-align: center; margin-top: 22px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+<main id="lab">
+  <span class="tag">EXPERIMENT 001 · SAFE SANDBOX</span>
+  <h1>GLITCH BLOCKS LAB</h1>
+  <p class="sub">A tiny Scratch-inspired block-stack experiment. Run the stack, then see what happens when reality gets wobbly.</p>
+
+  <section class="panel" aria-labelledby="program-title">
+    <strong id="program-title">Your program</strong>
+    <div class="stack" aria-label="Program block stack">
+      <div class="block hat">🚩 when green flag clicked</div>
+      <div class="block motion">set [reality] to [STABLE]</div>
+      <div class="block control">repeat (3)</div>
+      <div class="block looks">change [glitch level] by (1)</div>
+      <div class="block event">broadcast [POTATO_SIGNAL]</div>
+    </div>
+    <div class="buttons">
+      <button id="run">▶ Run stack</button>
+      <button class="secondary" id="glitch">⚡ Trigger glitch</button>
+      <button class="secondary" id="reset">↻ Reset</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <strong>Reality integrity</strong>
+    <div class="meter" role="progressbar" aria-label="Reality integrity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="92">
+      <div class="fill" id="integrity"></div>
+    </div>
+    <strong id="percent">92%</strong>
+    <p id="status">SYSTEM STABLE · awaiting green flag</p>
+  </section>
+
+  <section class="panel">
+    <strong>Event log</strong>
+    <p id="log" aria-live="polite">[BOOT] Glitch Blocks Lab ready.\n[SYS] No real Scratch projects are changed.</p>
+  </section>
+  <footer>Standalone prototype · No network requests · No changes to Scratch projects</footer>
+</main>
+<script>
+  const lab = document.querySelector('#lab');
+  const fill = document.querySelector('#integrity');
+  const meter = document.querySelector('[role="progressbar"]');
+  const percent = document.querySelector('#percent');
+  const status = document.querySelector('#status');
+  const log = document.querySelector('#log');
+  let integrity = 92;
+  let running = false;
+
+  function write(message) {
+    log.textContent += '\\n' + message;
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function update() {
+    fill.style.width = integrity + '%';
+    percent.textContent = integrity + '%';
+    meter.setAttribute('aria-valuenow', String(integrity));
+  }
+
+  function triggerGlitch() {
+    integrity = Math.max(8, integrity - 17);
+    update();
+    status.textContent = integrity < 35 ? 'WARNING · REALITY UNSTABLE' : 'GLITCH DETECTED · RECOVERING';
+    lab.classList.remove('glitch');
+    void lab.offsetWidth;
+    lab.classList.add('glitch');
+    write('[GLITCH] Reality integrity dropped to ' + integrity + '%.');
+    if (integrity === 8) write('[ALERT] POTATO ROOT containment active.');
+  }
+
+  document.querySelector('#run').addEventListener('click', async () => {
+    if (running) return;
+    running = true;
+    status.textContent = 'PROGRAM RUNNING';
+    write('[FLAG] Green flag received.');
+    for (let step = 1; step <= 3; step++) {
+      write('[LOOP ' + step + '] Increasing glitch level...');
+      await new Promise(resolve => setTimeout(resolve, 420));
+      if (step === 2) triggerGlitch();
+    }
+    write('[EVENT] POTATO_SIGNAL broadcast.');
+    status.textContent = 'PROGRAM COMPLETE · ' + (integrity < 35 ? 'SYSTEM UNSTABLE' : 'SYSTEM ONLINE');
+    running = false;
+  });
+
+  document.querySelector('#glitch').addEventListener('click', triggerGlitch);
+  document.querySelector('#reset').addEventListener('click', () => {
+    integrity = 92;
+    update();
+    status.textContent = 'SYSTEM STABLE · awaiting green flag';
+    log.textContent = '[RESET] Reality restored.\n[SYS] Sandbox ready.';
+    lab.classList.remove('glitch');
+  });
+</script>
+</body>
+</html>
