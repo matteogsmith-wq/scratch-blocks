@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glitch Run — Block Workspace</title>
+<script src="https://unpkg.com/blockly@12.4.1/blockly.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;font-family:system-ui,sans-serif;color:#172033}
+header{padding:14px 18px;background:#18243b;color:white}h1{font-size:20px;margin:0}p{margin:5px 0 0;color:#d7e2f4;font-size:13px}
+#workspace{height:calc(100vh - 82px);width:100%}
+</style>
+</head>
+<body>
+<header><h1>⚡ GLITCH RUN — Scratch-style blocks</h1><p>Green flag → forever → arrow-key movement. Drag blocks to explore.</p></header>
+<div id="workspace"></div>
+<script>
+const definitions=[
+{type:"event_whenflagclicked",message0:"when green flag clicked",colour:"#FFBF00"},
+{type:"control_forever",message0:"forever %1",args0:[{type:"input_statement",name:"SUBSTACK"}],colour:"#FFAB19"},
+{type:"control_if",message0:"if %1 then %2",args0:[{type:"input_value",name:"CONDITION",check:"Boolean"},{type:"input_statement",name:"SUBSTACK"}],colour:"#FFAB19"},
+{type:"sensing_keypressed",message0:"key %1 pressed?",args0:[{type:"field_dropdown",name:"KEY_OPTION",options:[["right arrow","right arrow"],["left arrow","left arrow"],["up arrow","up arrow"],["down arrow","down arrow"]]}],output:"Boolean",colour:"#4C97FF"},
+{type:"motion_changexby",message0:"change x by %1",args0:[{type:"input_value",name:"DX",check:"Number"}],previousStatement:null,nextStatement:null,colour:"#4C97FF"},
+{type:"motion_changeyby",message0:"change y by %1",args0:[{type:"input_value",name:"DY",check:"Number"}],previousStatement:null,nextStatement:null,colour:"#4C97FF"},
+{type:"math_number",message0:"%1",args0:[{type:"field_number",name:"NUM",value:5}],output:"Number",colour:"#59C059"}
+];
+Blockly.defineBlocksWithJsonArray(definitions);
+const xmlText=`<?xml version="1.0" encoding="UTF-8"?>
+<xml xmlns="https://developers.google.com/blockly/xml">
+  <block type="event_whenflagclicked" id="start" x="40" y="40">
+    <next>
+      <block type="control_forever" id="game-loop">
+        <statement name="SUBSTACK">
+          <block type="control_if" id="move-right">
+            <value name="CONDITION">
+              <block type="sensing_keypressed">
+                <field name="KEY_OPTION">right arrow</field>
+              </block>
+            </value>
+            <statement name="SUBSTACK">
+              <block type="motion_changexby">
+                <value name="DX">
+                  <shadow type="math_number"><field name="NUM">5</field></shadow>
+                </value>
+              </block>
+            </statement>
+            <next>
+              <block type="control_if" id="move-left">
+                <value name="CONDITION">
+                  <block type="sensing_keypressed">
+                    <field name="KEY_OPTION">left arrow</field>
+                  </block>
+                </value>
+                <statement name="SUBSTACK">
+                  <block type="motion_changexby">
+                    <value name="DX">
+                      <shadow type="math_number"><field name="NUM">-5</field></shadow>
+                    </value>
+                  </block>
+                </statement>
+                <next>
+                  <block type="control_if" id="move-up">
+                    <value name="CONDITION">
+                      <block type="sensing_keypressed">
+                        <field name="KEY_OPTION">up arrow</field>
+                      </block>
+                    </value>
+                    <statement name="SUBSTACK">
+                      <block type="motion_changeyby">
+                        <value name="DY">
+                          <shadow type="math_number"><field name="NUM">5</field></shadow>
+                        </value>
+                      </block>
+                    </statement>
+                    <next>
+                      <block type="control_if" id="move-down">
+                        <value name="CONDITION">
+                          <block type="sensing_keypressed">
+                            <field name="KEY_OPTION">down arrow</field>
+                          </block>
+                        </value>
+                        <statement name="SUBSTACK">
+                          <block type="motion_changeyby">
+                            <value name="DY">
+                              <shadow type="math_number"><field name="NUM">-5</field></shadow>
+                            </value>
+                          </block>
+                        </statement>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </statement>
+      </block>
+    </next>
+  </block>
+</xml>
+`;
+const workspace=Blockly.inject("workspace",{readOnly:false,trashcan:true,scrollbars:true,zoom:{controls:true,wheel:true,startScale:.9}});
+Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xmlText),workspace);
+</script>
+</body>
+</html>
