@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glitch Run — Block Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151c2b;color:#eef4ff;font:15px system-ui,sans-serif}header{padding:16px;background:#202c43;display:flex;gap:12px;align-items:center;flex-wrap:wrap}h1{font-size:20px;margin:0}header span{color:#b8c9e5;font-size:13px}.layout{display:grid;grid-template-columns:190px 1fr;min-height:calc(100vh - 68px)}aside{padding:14px;background:#1b263a;border-right:1px solid #34435c}aside h2{font-size:13px;color:#b8c9e5;text-transform:uppercase}.tool{display:block;width:100%;border:0;border-radius:8px;padding:10px;margin:8px 0;color:#101827;font-weight:700;text-align:left;cursor:grab}.event{background:#ffbf00}.control{background:#ffab19}.sensing{background:#4c97ff;color:white}.motion{background:#4c97ff;color:white}.number{background:#59c059}.stage{padding:18px;overflow:auto}.tip{color:#b8c9e5;margin:0 0 15px}.workspace{min-width:480px;min-height:470px;background-color:#111827;background-image:radial-gradient(#34435c 1px,transparent 1px);background-size:18px 18px;border:1px solid #34435c;border-radius:14px;padding:24px}.stack{width:max-content;max-width:100%;filter:drop-shadow(0 8px 8px #0006)}.block{padding:10px 14px;margin:0 0 3px;color:#101827;font-weight:700;min-width:220px;cursor:grab;user-select:none;position:relative}.block:active{cursor:grabbing}.block.event{border-radius:12px 12px 4px 4px}.block.control{border-radius:8px}.block.motion,.block.sensing{border-radius:8px}.block.sensing{margin:5px 0}.nested{margin:5px 0 5px 24px;padding:8px;border-left:4px solid #a8b8d0;background:#ffffff22;border-radius:0 8px 8px 0}.value{display:inline-block;background:#fff;border-radius:20px;padding:2px 10px;margin:0 4px}.actions{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}button{border:0;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer}.go{background:#59c059;color:#10220f}.reset{background:#34435c;color:white}.note{font-size:12px;color:#9fb1ce;margin-top:16px}@media(max-width:650px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid #34435c}.tool{display:inline-block;width:auto;margin:4px}}
+</style></head><body>
+<header><h1>⚡ GLITCH RUN — Block Lab</h1><span>Scratch-style visual workspace • self-contained • no external libraries</span></header>
+<div class="layout"><aside><h2>Block palette</h2>
+<button class="tool event" draggable="true" data-block="flag">when green flag clicked</button>
+<button class="tool control" draggable="true" data-block="forever">forever</button>
+<button class="tool control" draggable="true" data-block="if">if key pressed</button>
+<button class="tool sensing" draggable="true" data-block="sense">key [right arrow] pressed?</button>
+<button class="tool motion" draggable="true" data-block="x">change x by 5</button>
+<button class="tool motion" draggable="true" data-block="y">change y by 5</button>
+<button class="tool number" draggable="true" data-block="num">number 5</button>
+<p class="note">Drag a block into the workspace. Click a block to remove it.</p></aside>
+<main class="stage"><p class="tip">Your Glitch Run movement script, arranged as colorful blocks.</p><div class="actions"><button class="go" id="run">▶ Run demo</button><button class="reset" id="reset">↺ Reset workspace</button></div>
+<div class="workspace" id="workspace"><div class="stack" id="stack">
+<div class="block event" draggable="true">🟢 when green flag clicked</div>
+<div class="block control" draggable="true">forever
+<div class="nested">
+<div class="block control" draggable="true">if <span class="value">right arrow pressed?</span> then
+<div class="nested"><div class="block motion" draggable="true">change x by <span class="value">5</span></div></div></div>
+<div class="block control" draggable="true">if <span class="value">left arrow pressed?</span> then
+<div class="nested"><div class="block motion" draggable="true">change x by <span class="value">-5</span></div></div></div>
+<div class="block control" draggable="true">if <span class="value">up arrow pressed?</span> then
+<div class="nested"><div class="block motion" draggable="true">change y by <span class="value">5</span></div></div></div>
+<div class="block control" draggable="true">if <span class="value">down arrow pressed?</span> then
+<div class="nested"><div class="block motion" draggable="true">change y by <span class="value">-5</span></div></div></div>
+</div></div></div></div>
+<p class="note" id="status">Workspace ready. Drag blocks from the palette or click a block to remove it.</p>
+</main></div>
+<script>
+const ws=document.getElementById('workspace'),stack=document.getElementById('stack'),status=document.getElementById('status');
+const templates={flag:['event','🟢 when green flag clicked'],forever:['control','forever'],if:['control','if <span class="value">key pressed?</span> then'],sense:['sensing','key <span class="value">right arrow</span> pressed?'],x:['motion','change x by <span class="value">5</span>'],y:['motion','change y by <span class="value">5</span>'],num:['number','<span class="value">5</span>']};
+document.querySelectorAll('[data-block]').forEach(b=>b.addEventListener('dragstart',e=>e.dataTransfer.setData('block',b.dataset.block)));
+ws.addEventListener('dragover',e=>e.preventDefault());
+ws.addEventListener('drop',e=>{e.preventDefault();const t=templates[e.dataTransfer.getData('block')];if(!t)return;const d=document.createElement('div');d.className='block '+t[0];d.draggable=true;d.innerHTML=t[1];stack.appendChild(d);status.textContent='Added a '+t[0]+' block.'});
+stack.addEventListener('click',e=>{const b=e.target.closest('.block');if(b){b.remove();status.textContent='Removed a block.'}});
+document.getElementById('reset').onclick=()=>location.reload();
+document.getElementById('run').onclick=()=>{status.textContent='Demo running: arrow-key checks would move the player in the Scratch project!';};
+</script></body></html>
