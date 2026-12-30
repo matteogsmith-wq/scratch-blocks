@@ -2,6 +2,10 @@
 
 This folder contains a Scratch-style Blockly workspace using block types implemented by this repository.
 
+## Visual block viewer
+
+Open the [Glitch Run visual block viewer](https://htmlpreview.github.io/?https://raw.githubusercontent.com/matteogsmith-wq/scratch-blocks/develop/examples/glitch-run-viewer.html) to see and move the blocks in a browser. GitHub's normal file page shows source code, so use this preview link for the visual workspace.
+
 ## Workspace
 
 Open [glitch-run-workspace.xml](./glitch-run-workspace.xml). It contains a green-flag event, a forever loop, and four key-press checks that move the sprite in four directions.
