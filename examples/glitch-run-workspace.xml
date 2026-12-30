@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xml xmlns="https://developers.google.com/blockly/xml">
+  <block type="event_whenflagclicked" id="start" x="40" y="40">
+    <next>
+      <block type="control_forever" id="game-loop">
+        <statement name="SUBSTACK">
+          <block type="control_if" id="move-right">
+            <value name="CONDITION">
+              <block type="sensing_keypressed">
+                <field name="KEY_OPTION">right arrow</field>
+              </block>
+            </value>
+            <statement name="SUBSTACK">
+              <block type="motion_changexby">
+                <value name="DX">
+                  <shadow type="math_number"><field name="NUM">5</field></shadow>
+                </value>
+              </block>
+            </statement>
+            <next>
+              <block type="control_if" id="move-left">
+                <value name="CONDITION">
+                  <block type="sensing_keypressed">
+                    <field name="KEY_OPTION">left arrow</field>
+                  </block>
+                </value>
+                <statement name="SUBSTACK">
+                  <block type="motion_changexby">
+                    <value name="DX">
+                      <shadow type="math_number"><field name="NUM">-5</field></shadow>
+                    </value>
+                  </block>
+                </statement>
+                <next>
+                  <block type="control_if" id="move-up">
+                    <value name="CONDITION">
+                      <block type="sensing_keypressed">
+                        <field name="KEY_OPTION">up arrow</field>
+                      </block>
+                    </value>
+                    <statement name="SUBSTACK">
+                      <block type="motion_changeyby">
+                        <value name="DY">
+                          <shadow type="math_number"><field name="NUM">5</field></shadow>
+                        </value>
+                      </block>
+                    </statement>
+                    <next>
+                      <block type="control_if" id="move-down">
+                        <value name="CONDITION">
+                          <block type="sensing_keypressed">
+                            <field name="KEY_OPTION">down arrow</field>
+                          </block>
+                        </value>
+                        <statement name="SUBSTACK">
+                          <block type="motion_changeyby">
+                            <value name="DY">
+                              <shadow type="math_number"><field name="NUM">-5</field></shadow>
+                            </value>
+                          </block>
+                        </statement>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </statement>
+      </block>
+    </next>
+  </block>
+</xml>
